@@ -166,7 +166,7 @@ def _wgs84_bounds_from_src(src) -> list:
 @st.cache_data(show_spinner=False, ttl=3600)
 def prepare_raster_overlay(
     raster_path: str,
-    max_dim: int = 800,
+    max_dim: int = 4096,
 ) -> Tuple[Optional[np.ndarray], Optional[list], Dict[str, Any]]:
     """Reproject to EPSG:4326 and colorize using the raster filename."""
     try:
@@ -256,7 +256,7 @@ def prepare_raster_overlay(
 @st.cache_data(show_spinner=False, ttl=3600)
 def prepare_water_overlay(
     raster_path: str,
-    max_dim: int = 800,
+    max_dim: int = 4096,
 ) -> Tuple[Optional[np.ndarray], Optional[list], Dict[str, Any]]:
     """Render the water raster with the fixed two-class Safe/Unsafe palette."""
     try:

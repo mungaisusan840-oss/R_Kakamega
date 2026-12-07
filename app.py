@@ -134,7 +134,7 @@ def _encode_png(rgba_image) -> str:
 
 
 @st.cache_data(show_spinner=False, ttl=3600)
-def prepare_web_overlay(raster_path: str, medium: str, max_dim: int = 800):
+def prepare_web_overlay(raster_path: str, medium: str, max_dim: int = 4096):
     """Return a cached browser-ready PNG plus bounds and metadata."""
     rgba, bounds, metadata = (
         prepare_water_overlay(raster_path, max_dim=max_dim)
@@ -2958,8 +2958,7 @@ def page_check_location(uploaded_file, medium: str):
         st.warning(f"{medium} raster data is not available.")
         return
 
-    # Use smaller max_dim for mobile to reduce image size and load time
-    image_url, bounds, metadata = prepare_web_overlay(raster_path, medium, max_dim=600)
+    image_url, bounds, metadata = prepare_web_overlay(raster_path, medium)
     if image_url is None or bounds is None:
         st.error(f"Failed to load {medium.lower()} raster: {metadata.get('error', 'Unknown error')}")
         return
