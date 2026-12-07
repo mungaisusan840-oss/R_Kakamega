@@ -489,9 +489,9 @@ def add_vector_layers(m: folium.Map) -> None:
             folium.GeoJson(
                 str(COUNTY_GEOJSON),
                 style_function=lambda x: {
-                    'fillColor': '#e31a1c',
-                    'color': '#e31a1c',
-                    'weight': 3,
+                    'fillColor': '#333333',
+                    'color': '#333333',
+                    'weight': 2,
                     'fillOpacity': 0.0,
                 },
             ).add_to(county_layer)
