@@ -50,8 +50,8 @@ RISK_RGBA = {
 }
 
 WATER_CLASS_RISK = {
-    1: "safe",
-    2: "unsafe",
+    0: "safe",
+    1: "unsafe",
 }
 
 WATER_RISK_LABELS = {
@@ -119,14 +119,13 @@ def apply_color_classification(
     invalid = _nodata_mask(band, nodata)
 
     if water:
-        # Water raster classes: 0 = background, 1 = Safe, 2 = Unsafe.
-        invalid |= np.rint(band).astype(np.int16) == 0
-        classes = np.zeros_like(band, dtype=np.int16)
+        # Water raster classes: 0 = Safe, 1 = Unsafe.
+        classes = np.full(band.shape, -1, dtype=np.int16)
         valid = ~invalid
         classes[valid] = np.rint(band[valid]).astype(np.int16)
-        rgba[classes == 1] = WATER_RISK_RGBA["safe"]
-        rgba[classes == 2] = WATER_RISK_RGBA["unsafe"]
-        rgba[invalid, 3] = 0
+        rgba[classes == 0] = WATER_RISK_RGBA["safe"]
+        rgba[classes == 1] = WATER_RISK_RGBA["unsafe"]
+        rgba[(classes < 0) | (classes > 1), 3] = 0
         return rgba
 
     classified = _is_classified_band(band, nodata)
@@ -357,8 +356,6 @@ def sample_raster_value(raster_path: str, lat: float, lon: float) -> Dict[str, A
 
         if _is_water_raster_path(raster_path):
             class_code = int(round(float(value)))
-            if class_code == 0:
-                return {"error": "No prediction at this location"}
             if class_code not in WATER_CLASS_RISK:
                 return {"error": "Unknown water class at this location"}
             risk_category = WATER_CLASS_RISK[class_code]
@@ -420,8 +417,7 @@ def _write_water_sample(soil_path: str, dest: Path) -> None:
             + 0.26 * np.exp(-((xx - width * 0.68) ** 2 + (yy - height * 0.62) ** 2) / (2 * 90.0 ** 2))
             - 0.18 * np.exp(-((xx - width * 0.18) ** 2 + (yy - height * 0.78) ** 2) / (2 * 80.0 ** 2))
         )
-        classes = np.digitize(field, [0.28, 0.48, 0.70], right=True) + 1
-        classes = classes.astype(np.uint8)
+        classes = (field > 0.48).astype(np.uint8)
         invalid = _nodata_mask(soil, src.nodata)
         classes[invalid] = np.uint8(nodata)
 

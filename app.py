@@ -407,8 +407,8 @@ def add_instant_raster_click(m: folium.Map, rgba_image, bounds, medium: str) -> 
         "__STATUS_LABEL__": json.dumps("Water safety" if medium == "Water" else "Contamination"),
         "__CLASS_DEFINITIONS__": json.dumps(
             [
-                {"rgb": [33, 150, 243], "label": "Safe"},
-                {"rgb": [255, 235, 59], "label": "Unsafe"},
+                {"rgb": [76, 175, 80], "label": "Safe"},
+                {"rgb": [244, 67, 54], "label": "Unsafe"},
             ]
             if medium == "Water"
             else [
